@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoFlow | Smart Irrigation Dashboard</title>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-seedling"></i>
+                <span>EcoFlow</span>
+            </div>
+            <nav>
+                <a href="#" class="active"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+                <a href="#control-panel"><i class="fa-solid fa-sliders"></i> Controls</a>
+                <a href="#analytics"><i class="fa-solid fa-database"></i> History</a>
+                <a href="#settings"><i class="fa-solid fa-gear"></i> Settings</a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="connection-status">
+                    <span id="conn-indicator" class="status-dot"></span>
+                    <span id="conn-text">Connecting...</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header>
+                <div class="header-left">
+                    <h1>System Overview</h1>
+                    <p id="current-date">Loading date...</p>
+                </div>
+                <div class="header-right">
+                    <div class="sim-toggle">
+                        <label class="switch">
+                            <input type="checkbox" id="sim-mode-toggle">
+                            <span class="slider round"></span>
+                        </label>
+                        <span>Simulation Mode</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Alerts Section -->
+            <div id="alerts-container" class="alerts-section">
+                <!-- Alerts will be injected here via JS -->
+            </div>
+
+            <!-- Live Status Grid -->
+            <section class="status-grid">
+                <!-- Zone 1 Moisture -->
+                <div class="card status-card">
+                    <div class="card-icon moisture">
+                        <i class="fa-solid fa-droplet"></i>
+                    </div>
+                    <div class="card-info">
+                        <h3>Zone 1 Moisture</h3>
+                        <div class="value-unit">
+                            <span id="soil-1-val">--</span><span class="unit">%</span>
+                        </div>
+                        <p class="subtitle" id="soil-1-status">Waiting for data...</p>
+                    </div>
+                </div>
+
+                <!-- Zone 2 Moisture -->
+                <div class="card status-card">
+                    <div class="card-icon moisture">
+                        <i class="fa-solid fa-droplet"></i>
+                    </div>
+                    <div class="card-info">
+                        <h3>Zone 2 Moisture</h3>
+                        <div class="value-unit">
+                            <span id="soil-2-val">--</span><span class="unit">%</span>
+                        </div>
+                        <p class="subtitle" id="soil-2-status">Waiting for data...</p>
+                    </div>
+                </div>
+
+                <!-- Water Tank Level -->
+                <div class="card status-card">
+                    <div class="card-icon tank">
+                        <i class="fa-solid fa-fill-drip"></i>
+                    </div>
+                    <div class="card-info">
+                        <h3>Tank Level</h3>
+                        <div class="value-unit">
+                            <span id="tank-val">--</span><span class="unit">%</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div id="tank-bar" class="progress-bar-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pump Status -->
+                <div class="card status-card">
+                    <div class="card-icon pump">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <div class="card-info">
+                        <h3>Pump Status</h3>
+                        <div class="value-unit">
+                            <span id="pump-status-text">OFF</span>
+                        </div>
+                        <p class="subtitle" id="pump-mode-text">Auto Mode</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Control & Config Section -->
+            <section class="control-grid" id="control-panel">
+                <!-- System Controls -->
+                <div class="card control-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-gamepad"></i> Manual Override</h2>
+                    </div>
+                    <div class="control-row">
+                        <div class="control-group">
+                            <label>System Mode</label>
+                            <div class="toggle-switch-group">
+                                <input type="radio" id="mode-auto" name="sys-mode" value="AUTO" checked>
+                                <label for="mode-auto">AUTO</label>
+                                <input type="radio" id="mode-manual" name="sys-mode" value="MANUAL">
+                                <label for="mode-manual">MANUAL</label>
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <label>Water Pump</label>
+                            <button id="btn-pump-toggle" class="btn-primary" disabled>
+                                START PUMP
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thresholds -->
+                <div class="card config-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-sliders"></i> Auto-Irrigation Config</h2>
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-header">
+                            <label>Zone 1 Threshold</label>
+                            <span id="display-thresh-1">40%</span>
+                        </div>
+                        <input type="range" id="input-thresh-1" min="0" max="100" value="40" class="range-slider">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-header">
+                            <label>Zone 2 Threshold</label>
+                            <span id="display-thresh-2">40%</span>
+                        </div>
+                        <input type="range" id="input-thresh-2" min="0" max="100" value="40" class="range-slider">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Analytics Section -->
+            <section class="analytics-grid" id="analytics">
+                <div class="card chart-card">
+                    <div class="card-header">
+                        <h2>Soil Moisture History</h2>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="moistureChart"></canvas>
+                    </div>
+                </div>
+                <div class="card chart-card">
+                    <div class="card-header">
+                        <h2>Daily Water Usage</h2>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="usageChart"></canvas>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Firebase SDKs (Compat version for simplicity in Vanilla JS) -->
+    <!-- UPDATE THESE VERSIONS IF NEEDED, USING v9 COMPAT for easier script usage -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+    <!-- Main Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
